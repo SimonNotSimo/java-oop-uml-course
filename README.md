@@ -2,7 +2,7 @@
 
 Application web pédagogique statique, moderne et sans étape de compilation complexe, conçue pour enseigner **Java**, la **Programmation Orientée Objet (POO)** et la lecture de **diagrammes de classes UML** aux élèves-ingénieurs **SESNum** (en amphithéâtre/salle projetée comme en révision autonome).
 
-**URL GitHub Pages :** `https://mouid-mohamed.github.io/java-oop-uml-course/`
+**URL GitHub Pages :** `https://simonnotsimo.github.io/java-oop-uml-course/`
 
 ---
 
@@ -94,11 +94,11 @@ L'application utilise exclusivement des **chemins relatifs (`./`)**, un fichier 
    ```
 
 2. **Activer GitHub Pages (une seule fois sur GitHub.com) :**
-   - Ouvrez votre dépôt sur GitHub : `https://github.com/Mouid-Mohamed/java-oop-uml-course`
+   - Ouvrez votre dépôt sur GitHub : `https://github.com/SimonNotSimo/java-oop-uml-course`
    - Cliquez sur l'onglet **Settings** (Paramètres) → menu latéral **Pages** (section *Code and automation*).
    - Sous **Build and deployment** → **Source**, choisissez **Deploy from a branch**.
    - Sous **Branch**, sélectionnez **`main`** et le dossier **`/ (root)`**, puis cliquez sur **Save**.
 
 3. **Accéder au site en ligne :**
    - Patientez 30 à 60 secondes : votre application est publiée à l'adresse :
-     **https://mouid-mohamed.github.io/java-oop-uml-course/**
+     **https://simonnotsimo.github.io/java-oop-uml-course/**
