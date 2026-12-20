@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Java POO &amp; UML — Support de Cours Interactif</title>
+  <meta name="description" content="Support de cours minimaliste et interactif pour enseigner Java POO et UML en 3 à 4 heures : fiche mémo imprimable, projet live en 4 étapes et pièges d'examen." />
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    (function() {
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (e) {}
+      var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (dark) document.documentElement.classList.add('dark');
+    })();
+  </script>
+  <style>
+    /* Typography & subtle structural polish — strictly using host semantic tokens */
+    body {
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+      text-rendering: optimizeLegibility;
+    }
+
+    pre, code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    /* Single-pass syntax highlighter tokens (theme-aware via host semantic vars) */
+    .tok-kw   { color: var(--chart-1); font-weight: 600; }
+    .tok-type { color: var(--chart-2); font-weight: 500; }
+    .tok-str  { color: var(--success); }
+    .tok-num  { color: var(--chart-4); }
+    .tok-ann  { color: var(--warning); font-weight: 600; }
+    .tok-cmt  { color: var(--muted-foreground); font-style: italic; }
+
+    /* Smooth tab & panel reveals */
+    .panel-enter {
+      animation: fadeSlide 160ms ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(4px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* UML SVG typography & mobile scrollability */
+    .uml-svg {
+      flex-shrink: 0;
+      max-width: none;
+      height: auto;
+      display: block;
+    }
+    .uml-svg text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      fill: var(--foreground);
+    }
+    .uml-svg .uml-title {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .uml-svg .uml-stereo {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      fill: var(--muted-foreground);
+    }
+    .uml-svg .uml-member {
+      font-size: 12px;
+    }
+    .uml-svg .uml-muted {
+      font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+      font-size: 12px;
+      fill: var(--muted-foreground);
+    }
+    .uml-svg .uml-box {
+      fill: var(--card);
+      stroke: var(--foreground);
+      stroke-width: 1.4;
+    }
+    .uml-svg .uml-header-bg {
+      fill: var(--secondary);
+    }
+    .uml-svg .uml-divider {
+      stroke: var(--border);
+      stroke-width: 1;
+    }
+    .uml-svg .uml-line {
+      stroke: var(--foreground);
+      stroke-width: 1.5;
+      fill: none;
+    }
+    .uml-svg .uml-head-open {
+      fill: var(--background);
+      stroke: var(--foreground);
+      stroke-width: 1.5;
+    }
+    .uml-svg .uml-head-filled {
+      fill: var(--foreground);
+      stroke: var(--foreground);
+      stroke-width: 1.5;
+    }
+
+    /* Custom subtle scrollbar for code & horizontal strips */
+    .thin-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+
+    /* Print / Save as PDF: clean 1–2 page A4 handout for Tab 1 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 9mm 10mm;
+      }
+
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-shadow: none !important;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 9.2pt !important;
+        line-height: 1.32 !important;
+      }
+
+      .no-print,
+      #tab-panel-project,
+      #tab-panel-traps {
+        display: none !important;
+      }
+
+      #tab-panel-cheatsheet {
+        display: block !important;
+      }
+
+      .print-only-header {
+        display: flex !important;
+        border-bottom: 1.5px solid #111827 !important;
+        padding-bottom: 4pt !important;
+        margin-bottom: 8pt !important;
+      }
+
+      main {
+        max-width: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .cs-stack {
+        gap: 9pt !important;
+      }
+
+      .cs-section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        background: #ffffff !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 4px !important;
+        padding: 7pt 9pt !important;
+      }
+
+      .cs-section h2 {
+        font-size: 10.5pt !important;
+        color: #111827 !important;
+        margin-bottom: 4pt !important;
+      }
+
+      .cs-code-wrap {
+        background: #f8fafc !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 3px !important;
+      }
+
+      .cs-code-wrap pre {
+        padding: 4.5pt 7pt !important;
+        font-size: 7.7pt !important;
+        line-height: 1.3 !important;
+        color: #111827 !important;
+        white-space: pre-wrap !important;
+      }
+
+      table {
+        font-size: 8.3pt !important;
+      }
+
+      th, td {
+        padding: 2.5pt 5pt !important;
+        border-color: #d1d5db !important;
+        color: #111827 !important;
+      }
+
+      thead th {
+        background: #f1f5f9 !important;
+      }
+
+      .print-muted {
+        color: #4b5563 !important;
+      }
+
+      .tok-kw   { color: #1d4ed8 !important; font-weight: 700; }
+      .tok-type { color: #0f766e !important; font-weight: 600; }
+      .tok-str  { color: #15803d !important; }
+      .tok-num  { color: #b45309 !important; }
+      .tok-ann  { color: #9a3412 !important; font-weight: 700; }
+      .tok-cmt  { color: #6b7280 !important; font-style: italic; }
+
+      .uml-legend-svg line,
+      .uml-legend-svg path,
+      .uml-legend-svg polygon {
+        stroke: #111827 !important;
+      }
+      .uml-legend-svg .uml-fill-solid {
+        fill: #111827 !important;
+      }
+      .uml-legend-svg .uml-fill-empty {
+        fill: #ffffff !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+
+  <!-- Print-only compact title bar for 1–2 page A4 handout -->
+  <div class="print-only-header hidden items-baseline justify-between">
+    <span style="font-weight:700; font-size:12pt; letter-spacing:-0.01em;">Java POO &amp; UML — Fiche Mémo</span>
+    <span style="font-size:8.5pt; color:#4b5563;">Synthèse complète · Classes, 4 Piliers, Collections, Exceptions &amp; UML</span>
+  </div>
+
+  <!-- Minimal sticky top navigation bar -->
+  <header class="no-print sticky top-0 z-30 bg-[var(--background)]/95 backdrop-blur border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-4 sm:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 py-3">
+        <div class="flex items-center justify-between gap-3">
+          <h1 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--foreground)] m-0">
+            Java POO &amp; UML
+          </h1>
+          <span class="text-xs text-[var(--muted-foreground)] font-mono hidden sm:inline">Session 3–4h</span>
+        </div>
+
+        <nav id="main-tabs" role="tablist" aria-label="Sections du cours" class="flex items-center gap-1 overflow-x-auto whitespace-nowrap thin-scroll pb-0.5 sm:pb-0">
+          <button
+            id="tab-btn-cheatsheet"
+            role="tab"
+            aria-selected="true"
+            aria-controls="tab-panel-cheatsheet"
+            data-tab="cheatsheet"
+            class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">
+            Fiche Mémo
+          </button>
+          <button
+            id="tab-btn-project"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-panel-project"
+            data-tab="project"
+            class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]">
+            Projet Live<span class="hidden sm:inline"> (4 Étapes)</span>
+          </button>
+          <button
+            id="tab-btn-traps"
+            role="tab"
+            aria-selected="false"
+            aria-controls="tab-panel-traps"
+            data-tab="traps"
+            class="tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]">
+            Pièges d'Examen
+          </button>
+        </nav>
+        <button
+          id="btn-theme-toggle"
+          type="button"
+          aria-label="Changer le thème"
+          title="Mode clair / sombre"
+          class="hidden sm:inline-flex items-center justify-center px-2.5 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors cursor-pointer shrink-0">
+          Thème
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 sm:px-8 py-6 sm:py-9">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: CHEAT SHEET (FICHE MÉMO)                                       -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-cheatsheet" role="tabpanel" aria-labelledby="tab-btn-cheatsheet" class="panel-enter">
+      <div class="no-print flex flex-wrap items-center justify-between gap-3 mb-6">
+        <p class="text-xs sm:text-sm text-[var(--muted-foreground)] m-0">
+          Synthèse directe du programme POO Java &amp; diagrammes de classes UML.
+        </p>
+        <button
+          id="btn-print-cheatsheet"
+          type="button"
+          class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Imprimer / Enregistrer en PDF
+        </button>
+      </div>
+
+      <div class="cs-stack flex flex-col gap-6">
+
+        <!-- 1. Class Anatomy -->
+        <article class="cs-section bg-[var(--card)] border border-[var(--border)] rounded-lg p-5 sm:p-6">
+          <h2 class="text-sm sm:text-base font-semibold tracking-tight mb-3.5 text-[var(--foreground)]">
+            1. Anatomie d'une classe
+          </h2>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-6 overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                <thead>
+                  <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-xs">
+                    <th class="py-1.5 pr-3 font-medium">Élément</th>
+                    <th class="py-1.5 font-medium">Rôle</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[var(--border)]">
+                  <tr>
+                    <td class="py-1.5 pr-3 font-mono text-xs whitespace-nowrap">attribut</td>
+                    <td class="py-1.5 text-xs">État d'une instance (déclaré <code class="font-mono">private</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-3 font-mono text-xs whitespace-nowrap">constructeur</td>
+                    <td class="py-1.5 text-xs">Initialise l'objet via <code class="font-mono">new</code> ; même nom que la classe, sans type de retour.</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-3 font-mono text-xs whitespace-nowrap">this</td>
+                    <td class="py-1.5 text-xs">Référence l'instance courante (lève l'ambiguïté attribut / paramètre).</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-3 font-mono text-xs whitespace-nowrap">static</td>
+                    <td class="py-1.5 text-xs">Membre de <strong>classe</strong> partagé entre toutes les instances (<code class="font-mono">Classe.membre</code>).</td>
+                  </tr>
+                  <tr>
+                    <td class="py-1.5 pr-3 font-mono text-xs whitespace-nowrap">final</td>
+                    <td class="py-1.5 text-xs">Constante (variable), méthode non redéfinissable ou classe non héritable.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="lg:col-span-6 min-w-0" data-code-slot="cs-anatomy"></div>
+          </div>
+        </article>
+
+        <!-- 2. Visibility Modifiers Table -->
+        <article class="cs-section bg-[var(--card)] border border-[var(--border)] rounded-lg p-5 sm:p-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3.5">
+            <h2 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)] m-0">
+              2. Modificateurs de visibilité
+            </h2>
+            <span class="text-xs text-[var(--muted-foreground)] print-muted">
+              Convention : attributs <code class="font-mono">private</code>, API <code class="font-mono">public</code>.
+            </span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)] text-xs">
+                  <th class="py-2 pr-3 font-medium">Modificateur</th>
+                  <th class="py-2 px-3 font-medium text-center">UML</th>
+                  <th class="py-2 px-3 font-medium text-center">Classe</th>
+                  <th class="py-2 px-3 font-medium text-center">Package</th>
+                  <th class="py-2 px-3 font-medium text-center">Sous-classe</th>
+                  <th class="py-2 pl-3 font-medium text-center">Monde</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)] text-xs">
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold">public</td>
+                  <td class="py-2 px-3 font-mono text-center">+</td>
+                  <td class="py-2 px-3 text-center font-semibold text-[var(--success)]">✓</td>
+                  <td class="py-2 px-3 text-center font-semibold text-[var(--success)]">✓</td>
+                  <td class="py-2 px-3 text-center font-semibold text-[var(--success)]">✓</td>
+                  <td class="py-2 pl-3 text-center font-semibold text-[var(--success)]">✓</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold">protected</td>
+                  <td class="py-2 px-3 font-mono text-center">#</td>
+                  <td class="py-2 px-3 text-center font-semibold text-[var(--success)]">✓</td>
+                  <td class="py-2 px-3 text-center font-semibold text-[var(--success)]">✓</td>
+                  <td class="py-2 px-3 text-center font-semibold text-[var(--success)]">✓</td>
+                  <td class="py-2 pl-3 text-center text-[var(--muted-foreground)]">✗</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono"><span class="italic text-[var(--muted-foreground)] print-muted">(package-private)</span></td>
+                  <td class="py-2 px-3 font-mono text-center">~</td>
+                  <td class="py-2 px-3 text-center font-semibold text-[var(--success)]">✓</td>
+                  <td class="py-2 px-3 text-center font-semibold text-[var(--success)]">✓</td>
+                  <td class="py-2 px-3 text-center text-[var(--muted-foreground)]">✗</td>
+                  <td class="py-2 pl-3 text-center text-[var(--muted-foreground)]">✗</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold">private</td>
+                  <td class="py-2 px-3 font-mono text-center">-</td>
+                  <td class="py-2 px-3 text-center font-semibold text-[var(--success)]">✓</td>
+                  <td class="py-2 px-3 text-center text-[var(--muted-foreground)]">✗</td>
+                  <td class="py-2 px-3 text-center text-[var(--muted-foreground)]">✗</td>
+                  <td class="py-2 pl-3 text-center text-[var(--muted-foreground)]">✗</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- 3. The 4 Pillars -->
+        <article class="cs-section bg-[var(--card)] border border-[var(--border)] rounded-lg p-5 sm:p-6">
+          <h2 class="text-sm sm:text-base font-semibold tracking-tight mb-4 text-[var(--foreground)]">
+            3. Les 4 piliers de la POO
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Encapsulation -->
+            <div class="min-w-0 space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] print-muted">
+                Encapsulation
+              </div>
+              <p class="text-xs m-0">
+                Masquer les attributs (<code class="font-mono">private</code>) et valider toute modification par des accesseurs/mutateurs.
+              </p>
+              <div data-code-slot="cs-encap"></div>
+            </div>
+
+            <!-- Inheritance -->
+            <div class="min-w-0 space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] print-muted">
+                Héritage (<code class="font-mono lowercase">extends</code>, <code class="font-mono lowercase">super</code>)
+              </div>
+              <p class="text-xs m-0">
+                Réutiliser et spécialiser une super-classe (héritage simple en Java) ; <code class="font-mono">super(...)</code> appelle le constructeur parent en 1re ligne.
+              </p>
+              <div data-code-slot="cs-inherit"></div>
+            </div>
+
+            <!-- Polymorphism -->
+            <div class="min-w-0 space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] print-muted">
+                Polymorphisme (<code class="font-mono normal-case">@Override</code> vs surcharge)
+              </div>
+              <ul class="text-xs m-0 pl-4 list-disc space-y-0.5">
+                <li><strong>Redéfinition (<code class="font-mono">@Override</code>)</strong> : même signature dans une sous-classe → résolue à l'<strong>exécution</strong>.</li>
+                <li><strong>Surcharge (overloading)</strong> : même nom, paramètres différents → résolue à la <strong>compilation</strong>.</li>
+              </ul>
+              <div data-code-slot="cs-poly"></div>
+            </div>
+
+            <!-- Abstraction -->
+            <div class="min-w-0 space-y-2">
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] print-muted">
+                Abstraction (<code class="font-mono lowercase">abstract class</code> vs <code class="font-mono lowercase">interface</code>)
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                      <th class="py-1.5 pr-2 font-medium">Critère</th>
+                      <th class="py-1.5 px-2 font-medium font-mono">abstract class</th>
+                      <th class="py-1.5 pl-2 font-medium font-mono">interface</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-[var(--border)]">
+                    <tr>
+                      <td class="py-1.5 pr-2 font-medium">Héritage</td>
+                      <td class="py-1.5 px-2">Unique (<code class="font-mono">extends</code>)</td>
+                      <td class="py-1.5 pl-2">Multiple (<code class="font-mono">implements</code>)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-1.5 pr-2 font-medium">Attributs</td>
+                      <td class="py-1.5 px-2">État d'instance libre</td>
+                      <td class="py-1.5 pl-2">Constantes (<code class="font-mono">static final</code>)</td>
+                    </tr>
+                    <tr>
+                      <td class="py-1.5 pr-2 font-medium">Constructeur</td>
+                      <td class="py-1.5 px-2">Oui (via <code class="font-mono">super()</code>)</td>
+                      <td class="py-1.5 pl-2">Non</td>
+                    </tr>
+                    <tr>
+                      <td class="py-1.5 pr-2 font-medium">Sens métier</td>
+                      <td class="py-1.5 px-2">« <strong>est un</strong> »</td>
+                      <td class="py-1.5 pl-2">« <strong>sait faire</strong> » (contrat)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Collections Quick Guide -->
+        <article class="cs-section bg-[var(--card)] border border-[var(--border)] rounded-lg p-5 sm:p-6">
+          <h2 class="text-sm sm:text-base font-semibold tracking-tight mb-3.5 text-[var(--foreground)]">
+            4. Collections (<code class="font-mono font-normal text-xs">java.util</code>)
+          </h2>
+          <div class="overflow-x-auto mb-3.5">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <th class="py-1.5 pr-3 font-medium">Collection</th>
+                  <th class="py-1.5 px-3 font-medium">Quand l'utiliser</th>
+                  <th class="py-1.5 pl-3 font-medium">4 méthodes essentielles</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]">
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold whitespace-nowrap">ArrayList&lt;T&gt;</td>
+                  <td class="py-2 px-3">Liste ordonnée, doublons autorisés, accès direct par indice.</td>
+                  <td class="py-2 pl-3 font-mono whitespace-nowrap">add(e) · get(i) · remove(e) · size()</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold whitespace-nowrap">HashSet&lt;T&gt;</td>
+                  <td class="py-2 px-3">Ensemble sans doublons, test d'appartenance rapide, sans ordre garanti.</td>
+                  <td class="py-2 pl-3 font-mono whitespace-nowrap">add(e) · contains(e) · remove(e) · size()</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-mono font-semibold whitespace-nowrap">HashMap&lt;K, V&gt;</td>
+                  <td class="py-2 px-3">Dictionnaire clé unique → valeur (<code class="font-mono">put</code> remplace si la clé existe).</td>
+                  <td class="py-2 pl-3 font-mono whitespace-nowrap">put(k, v) · get(k) · containsKey(k) · keySet()</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div data-code-slot="cs-collections"></div>
+        </article>
+
+        <!-- 5. Exceptions -->
+        <article class="cs-section bg-[var(--card)] border border-[var(--border)] rounded-lg p-5 sm:p-6">
+          <h2 class="text-sm sm:text-base font-semibold tracking-tight mb-3.5 text-[var(--foreground)]">
+            5. Gestion des exceptions
+          </h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="min-w-0 space-y-2.5">
+              <ul class="text-xs m-0 pl-4 list-disc space-y-1">
+                <li><code class="font-mono font-semibold">throw</code> : lève une exception et arrête immédiatement la méthode.</li>
+                <li><code class="font-mono font-semibold">throws</code> : annonce dans la signature les exceptions vérifiées propagées.</li>
+                <li><code class="font-mono font-semibold">finally</code> : s'exécute toujours. Placer les <code class="font-mono">catch</code> de la sous-classe vers la super-classe.</li>
+              </ul>
+              <div data-code-slot="cs-trycatch"></div>
+            </div>
+            <div class="min-w-0 space-y-2.5">
+              <p class="text-xs m-0">
+                <strong>Exception personnalisée (5 lignes)</strong> — hérite de <code class="font-mono">Exception</code> (vérifiée / <em>checked</em>) ou <code class="font-mono">RuntimeException</code> (non vérifiée).
+              </p>
+              <div data-code-slot="cs-custom-ex"></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. UML Class Diagram Legend -->
+        <article class="cs-section bg-[var(--card)] border border-[var(--border)] rounded-lg p-5 sm:p-6">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3.5">
+            <h2 class="text-sm sm:text-base font-semibold tracking-tight text-[var(--foreground)] m-0">
+              6. Légende UML — Diagramme de classes
+            </h2>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-[var(--muted-foreground)] print-muted">
+              <span><strong>+</strong> public</span>
+              <span><strong>-</strong> private</span>
+              <span><strong>#</strong> protected</span>
+              <span><strong>~</strong> package</span>
+              <span class="underline">souligné</span><span>= static</span>
+              <span class="italic">italique</span><span>= abstract</span>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-[var(--border)] text-[var(--muted-foreground)]">
+                  <th class="py-1.5 pr-3 font-medium">Relation</th>
+                  <th class="py-1.5 px-3 font-medium">Flèche UML</th>
+                  <th class="py-1.5 px-3 font-medium">Sens</th>
+                  <th class="py-1.5 pl-3 font-medium">Équivalent Java (1 ligne)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-[var(--border)]">
+                <tr>
+                  <td class="py-2 pr-3 font-medium whitespace-nowrap">Héritage</td>
+                  <td class="py-2 px-3">
+                    <svg class="uml-legend-svg" width="84" height="18" viewBox="0 0 84 18" aria-label="Flèche d'héritage">
+                      <line x1="2" y1="9" x2="66" y2="9" stroke="currentColor" stroke-width="1.6"/>
+                      <polygon class="uml-fill-empty" points="66,3 80,9 66,15" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                  </td>
+                  <td class="py-2 px-3 whitespace-nowrap">« est un »</td>
+                  <td class="py-2 pl-3 font-mono whitespace-nowrap">class Warrior extends Character {}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-medium whitespace-nowrap">Implémentation</td>
+                  <td class="py-2 px-3">
+                    <svg class="uml-legend-svg" width="84" height="18" viewBox="0 0 84 18" aria-label="Flèche d'implémentation">
+                      <line x1="2" y1="9" x2="66" y2="9" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5,4"/>
+                      <polygon class="uml-fill-empty" points="66,3 80,9 66,15" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                  </td>
+                  <td class="py-2 px-3 whitespace-nowrap">« réalise »</td>
+                  <td class="py-2 pl-3 font-mono whitespace-nowrap">class Mage implements Healable {}</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-medium whitespace-nowrap">Association</td>
+                  <td class="py-2 px-3">
+                    <svg class="uml-legend-svg" width="84" height="18" viewBox="0 0 84 18" aria-label="Flèche d'association">
+                      <line x1="2" y1="9" x2="78" y2="9" stroke="currentColor" stroke-width="1.6"/>
+                      <path d="M70,4 L80,9 L70,14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </td>
+                  <td class="py-2 px-3 whitespace-nowrap">Lien durable</td>
+                  <td class="py-2 pl-3 font-mono whitespace-nowrap">private Weapon weapon;</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-medium whitespace-nowrap">Agrégation</td>
+                  <td class="py-2 px-3">
+                    <svg class="uml-legend-svg" width="84" height="18" viewBox="0 0 84 18" aria-label="Flèche d'agrégation">
+                      <polygon class="uml-fill-empty" points="2,9 11,4 20,9 11,14" fill="var(--card)" stroke="currentColor" stroke-width="1.6"/>
+                      <line x1="20" y1="9" x2="80" y2="9" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                  </td>
+                  <td class="py-2 px-3 whitespace-nowrap">Tout / partie (indép.)</td>
+                  <td class="py-2 pl-3 font-mono whitespace-nowrap">private List&lt;Character&gt; fighters;</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 font-medium whitespace-nowrap">Composition</td>
+                  <td class="py-2 px-3">
+                    <svg class="uml-legend-svg" width="84" height="18" viewBox="0 0 84 18" aria-label="Flèche de composition">
+                      <polygon class="uml-fill-solid" points="2,9 11,4 20,9 11,14" fill="currentColor" stroke="currentColor" stroke-width="1.6"/>
+                      <line x1="20" y1="9" x2="80" y2="9" stroke="currentColor" stroke-width="1.6"/>
+                    </svg>
+                  </td>
+                  <td class="py-2 px-3 whitespace-nowrap">Cycles de vie liés</td>
+                  <td class="py-2 pl-3 font-mono whitespace-nowrap">private final Stats stats = new Stats();</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: LIVE-CODING PROJECT — "MINI RPG BATTLE ARENA"                  -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-project" role="tabpanel" aria-labelledby="tab-btn-project" class="hidden panel-enter">
+      <!-- Checkpoint step selector -->
+      <div class="flex flex-col gap-4 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-semibold tracking-tight m-0">
+            Mini RPG Battle Arena
+          </h2>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <a id="btn-download-zip" href="./downloads/mini-rpg-battle-arena.zip" download="mini-rpg-battle-arena.zip" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-colors cursor-pointer">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              Télécharger le projet (.zip)
+            </a>
+            <button id="btn-step-prev" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">
+              ← Précédent
+            </button>
+            <button id="btn-step-next" type="button" class="px-2.5 py-1 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">
+              Suivant →
+            </button>
+          </div>
+        </div>
+
+        <div id="step-selector" role="tablist" aria-label="Étapes du projet" class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Dynamic step content -->
+      <div id="step-content" class="space-y-6">
+        <!-- 1-line Goal -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg px-4 py-3 flex flex-wrap items-baseline gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">Objectif</span>
+          <p id="step-goal" class="text-sm font-medium text-[var(--foreground)] m-0"></p>
+        </div>
+
+        <!-- Clean SVG UML Class Diagram -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 sm:p-5">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 mb-3">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] whitespace-nowrap">
+              Diagramme de classes UML
+            </span>
+            <span id="step-uml-caption" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+          </div>
+          <div id="step-uml-container" class="w-full overflow-x-auto thin-scroll flex justify-start md:justify-center py-2"></div>
+        </div>
+
+        <!-- Copy-pasteable Java Files -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg overflow-hidden">
+          <div class="flex items-center justify-between gap-2 px-4 py-2.5 border-b border-[var(--border)] bg-[var(--secondary)]/40">
+            <div id="step-file-tabs" class="flex items-center gap-1 min-w-0 flex-1 overflow-x-auto whitespace-nowrap thin-scroll"></div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="btn-toggle-all-files" type="button" class="px-2.5 py-1 rounded text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer">
+                Tout afficher
+              </button>
+            </div>
+          </div>
+          <div id="step-code-container" class="p-4 space-y-4"></div>
+        </div>
+
+        <!-- Speaker Notes (2–3 tight bullets) -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 sm:p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)] mb-2.5">
+            Notes du présentateur — Bugs / erreurs à provoquer en live
+          </div>
+          <ul id="step-speaker-notes" class="m-0 pl-5 list-disc space-y-1.5 text-xs sm:text-sm text-[var(--foreground)]"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: EXAM TRAPS (PIÈGES D'EXAMEN)                                   -->
+    <!-- ===================================================================== -->
+    <section id="tab-panel-traps" role="tabpanel" aria-labelledby="tab-btn-traps" class="hidden panel-enter">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <div class="flex items-baseline gap-3">
+          <h2 class="text-base sm:text-lg font-semibold tracking-tight m-0">
+            Pièges d'Examen
+          </h2>
+          <span id="traps-counter" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">
+            0 / 6 révélées
+          </span>
+        </div>
+        <button
+          id="btn-toggle-all-traps"
+          type="button"
+          class="px-3 py-1.5 rounded-md text-xs font-medium border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] transition-colors cursor-pointer">
+          Tout révéler
+        </button>
+      </div>
+
+      <div id="traps-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       1. SINGLE-PASS JAVA LEXER / SYNTAX HIGHLIGHTER
+       ========================================================================= */
+    const JAVA_KEYWORDS = new Set([
+      'abstract','assert','boolean','break','byte','case','catch','char','class',
+      'const','continue','default','do','double','else','enum','extends','final',
+      'finally','float','for','if','implements','import','instanceof','int',
+      'interface','long','native','new','package','private','protected','public',
+      'return','short','static','strictfp','super','switch','synchronized',
+      'this','throw','throws','transient','try','void','volatile','while',
+      'true','false','null'
+    ]);
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function highlightJava(code) {
+      const tokenRe = /(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|@[A-Za-z_]\w*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_]\w*\b)/g;
+      let out = '';
+      let lastIdx = 0;
+      let match;
+
+      while ((match = tokenRe.exec(code)) !== null) {
+        if (match.index > lastIdx) {
+          out += escapeHtml(code.slice(lastIdx, match.index));
+        }
+        const tok = match[0];
+        const safe = escapeHtml(tok);
+
+        if (tok.startsWith('//') || tok.startsWith('/*')) {
+          out += `<span class="tok-cmt">${safe}</span>`;
+        } else if (tok.startsWith('"') || tok.startsWith("'")) {
+          out += `<span class="tok-str">${safe}</span>`;
+        } else if (tok.startsWith('@')) {
+          out += `<span class="tok-ann">${safe}</span>`;
+        } else if (/^\d/.test(tok)) {
+          out += `<span class="tok-num">${safe}</span>`;
+        } else if (JAVA_KEYWORDS.has(tok)) {
+          out += `<span class="tok-kw">${safe}</span>`;
+        } else if (/^[A-Z][A-Za-z0-9_]*$/.test(tok) && !/^[A-Z0-9_]+$/.test(tok)) {
+          out += `<span class="tok-type">${safe}</span>`;
+        } else {
+          out += safe;
+        }
+        lastIdx = tokenRe.lastIndex;
+      }
+
+      if (lastIdx < code.length) {
+        out += escapeHtml(code.slice(lastIdx));
+      }
+      return out;
+    }
+
+    /* Clipboard copy with reliable fallback for sandboxed iframes */
+    function copyText(text, btn) {
+      const showDone = () => {
+        const prev = btn.dataset.label || btn.textContent;
+        btn.dataset.label = prev;
+        btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Copié</span>`;
+        btn.classList.add('text-[var(--success)]');
+        clearTimeout(btn._timer);
+        btn._timer = setTimeout(() => {
+          btn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>Copier</span>`;
+          btn.classList.remove('text-[var(--success)]');
+        }, 1500);
+      };
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(showDone).catch(() => fallbackCopy(text, showDone));
+      } else {
+        fallbackCopy(text, showDone);
+      }
+    }
+
+    function fallbackCopy(text, onDone) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      onDone();
+    }
+
+    function createCodeBlock(code, filename = null, compact = false) {
+      const wrap = document.createElement('div');
+      wrap.className = 'cs-code-wrap rounded-md border border-[var(--border)] bg-[var(--background)] overflow-hidden';
+
+      const header = document.createElement('div');
+      header.className = 'no-print flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[var(--border)] bg-[var(--secondary)]/35';
+
+      const label = document.createElement('span');
+      label.className = 'text-xs font-mono text-[var(--muted-foreground)] truncate';
+      label.textContent = filename || 'Java';
+
+      const copyBtn = document.createElement('button');
+      copyBtn.type = 'button';
+      copyBtn.className = 'inline-flex items-center gap-1.5 text-xs font-medium text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition-colors cursor-pointer shrink-0';
+      copyBtn.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>Copier</span>`;
+      copyBtn.addEventListener('click', () => copyText(code, copyBtn));
+
+      header.appendChild(label);
+      header.appendChild(copyBtn);
+
+      const pre = document.createElement('pre');
+      pre.className = `${compact ? 'p-3 text-xs' : 'p-3.5 text-xs sm:text-[13px]'} leading-relaxed overflow-x-auto thin-scroll m-0 text-[var(--foreground)]`;
+      const codeEl = document.createElement('code');
+      codeEl.innerHTML = highlightJava(code);
+      pre.appendChild(codeEl);
+
+      wrap.appendChild(header);
+      wrap.appendChild(pre);
+      return wrap;
+    }
+
+    /* =========================================================================
+       2. TAB 1 CHEAT SHEET CODE SNIPPETS (3–6 LINES MAX)
+       ========================================================================= */
+    const CHEATSHEET_SNIPPETS = {
+      'cs-anatomy': {
+        label: 'Hero.java',
+        code:
+`public class Hero {
+    public static final int MAX_HP = 100; // constante
+    private static int count = 0;         // partagé
+    private String name;
+    public Hero(String name) {
+        this.name = name; count++;
+    }
+}`
+      },
+      'cs-encap': {
+        label: 'Encapsulation',
+        code:
+`private int hp;
+public int getHp() { return hp; }
+public void setHp(int hp) {
+    this.hp = (hp < 0) ? 0 : hp;
+}`
+      },
+      'cs-inherit': {
+        label: 'Héritage',
+        code:
+`public class Warrior extends Character {
+    public Warrior(String name, int hp) {
+        super(name, hp, 15);
+    }
+}`
+      },
+      'cs-poly': {
+        label: 'Polymorphisme',
+        code:
+`Character c = new Mage("Lyra", 80, 12, 20);
+c.attack(target); // appelle Mage.attack() à l'exécution`
+      },
+      'cs-collections': {
+        label: 'Collections.java',
+        code:
+`List<String> list = new ArrayList<>();      list.add("Thorin");
+Set<String> set = new HashSet<>();          set.add("Lyra"); // false si doublon
+Map<String, Integer> scores = new HashMap<>();
+scores.put("Thorin", 3);
+for (String k : scores.keySet()) System.out.println(k + " -> " + scores.get(k));`
+      },
+      'cs-trycatch': {
+        label: 'try / catch / finally',
+        code:
+`try {
+    arena.duel(a, b);
+} catch (CharacterDeadException e) {
+    System.out.println(e.getMessage());
+} finally { arena.printScoreboard(); }`
+      },
+      'cs-custom-ex': {
+        label: 'CharacterDeadException.java',
+        code:
+`public class CharacterDeadException extends Exception {
+    public CharacterDeadException(String message) {
+        super(message);
+    }
+}`
+      }
+    };
+
+    Object.entries(CHEATSHEET_SNIPPETS).forEach(([slotId, item]) => {
+      const slot = document.querySelector(`[data-code-slot="${slotId}"]`);
+      if (slot) slot.appendChild(createCodeBlock(item.code, item.label, true));
+    });
+
+    /* =========================================================================
+       3. TAB 2 LIVE PROJECT: "MINI RPG BATTLE ARENA" (4 VERIFIED CHECKPOINTS)
+       ========================================================================= */
+    const PROJECT_STEPS = [
+      {
+        id: 1,
+        shortLabel: 'Étape 1',
+        title: 'Classes & Encapsulation',
+        goal: 'Encapsuler les attributs d’un personnage (hp >= 0 via setter validé) et suivre le nombre d’instances via static.',
+        umlCaption: '1 classe · attributs privés · membres static soulignés',
+        umlSvg: `
+          <svg class="uml-svg" width="440" height="236" viewBox="0 0 440 236" role="img" aria-label="Diagramme UML Étape 1 : Character">
+            <rect class="uml-box" x="16" y="10" width="408" height="216" rx="4"/>
+            <rect class="uml-header-bg" x="17" y="11" width="406" height="32" rx="3"/>
+            <text class="uml-title" x="220" y="31" text-anchor="middle">Character</text>
+            <line class="uml-divider" x1="16" y1="43" x2="424" y2="43"/>
+
+            <text class="uml-member" x="30" y="64">- name : String</text>
+            <text class="uml-member" x="30" y="82">- hp : int</text>
+            <text class="uml-member" x="30" y="100">- damage : int</text>
+            <text class="uml-member" x="30" y="118" text-decoration="underline">- totalCount : int = 0</text>
+            <line class="uml-divider" x1="16" y1="129" x2="424" y2="129"/>
+
+            <text class="uml-member" x="30" y="150">+ Character(name : String, hp : int, damage : int)</text>
+            <text class="uml-member" x="30" y="168">+ setHp(hp : int) : void</text>
+            <text class="uml-member" x="30" y="186">+ attack(target : Character) : void</text>
+            <text class="uml-member" x="30" y="204" text-decoration="underline">+ getTotalCount() : int</text>
+          </svg>`,
+        files: [
+          {
+            name: 'Character.java',
+            badge: 'nouveau',
+            code:
+`public class Character {
+    private String name;
+    private int hp;
+    private int damage;
+    private static int totalCount = 0;
+
+    public Character(String name, int hp, int damage) {
+        this.name = name;
+        setHp(hp);
+        this.damage = damage;
+        totalCount++;
+    }
+
+    public String getName() { return name; }
+    public int getHp() { return hp; }
+    public int getDamage() { return damage; }
+    public static int getTotalCount() { return totalCount; }
+
+    public void setHp(int hp) {
+        this.hp = (hp < 0) ? 0 : hp;
+    }
+
+    public void attack(Character target) {
+        target.setHp(target.getHp() - this.damage);
+        System.out.println(name + " hits " + target.name + " (-" + damage + " HP)");
+    }
+
+    @Override
+    public String toString() {
+        return name + " [HP=" + hp + ", DMG=" + damage + "]";
+    }
+}`
+          },
+          {
+            name: 'Main.java',
+            badge: 'nouveau',
+            code:
+`public class Main {
+    public static void main(String[] args) {
+        Character hero = new Character("Arthur", 100, 20);
+        Character goblin = new Character("Goblin", 30, 8);
+
+        hero.attack(goblin);
+        goblin.setHp(-50); // clamped to 0
+
+        System.out.println(hero);
+        System.out.println(goblin);
+        System.out.println("Total characters: " + Character.getTotalCount());
+    }
+}`
+          }
+        ],
+        notes: [
+          'Écrire hero.hp = -999; dans Main → erreur de compilation (hp has private access) : démontre immédiatement la protection par encapsulation.',
+          'Supprimer this. dans le constructeur (name = name;) → hero.getName() affiche null (masquage / shadowing du champ par le paramètre).',
+          'Retirer static devant totalCount → chaque objet garde son propre compteur à 1 au lieu de partager le total entre toutes les instances.'
+        ]
+      },
+      {
+        id: 2,
+        shortLabel: 'Étape 2',
+        title: 'Héritage & Polymorphisme',
+        goal: 'Spécialiser Warrior et Mage via extends/super/@Override, puis déclencher leurs attaques depuis un tableau Character[].',
+        umlCaption: 'Généralisation (extends) · redéfinition attack()',
+        umlSvg: `
+          <svg class="uml-svg" width="696" height="352" viewBox="0 0 696 352" role="img" aria-label="Diagramme UML Étape 2 : Character, Warrior, Mage">
+            <!-- Parent: Character -->
+            <rect class="uml-box" x="193" y="10" width="310" height="162" rx="4"/>
+            <rect class="uml-header-bg" x="194" y="11" width="308" height="30" rx="3"/>
+            <text class="uml-title" x="348" y="30" text-anchor="middle">Character</text>
+            <line class="uml-divider" x1="193" y1="41" x2="503" y2="41"/>
+            <text class="uml-member" x="209" y="60">- name : String</text>
+            <text class="uml-member" x="209" y="77">- hp : int</text>
+            <text class="uml-member" x="209" y="94">- damage : int</text>
+            <text class="uml-member" x="209" y="111" text-decoration="underline">- totalCount : int = 0</text>
+            <line class="uml-divider" x1="193" y1="122" x2="503" y2="122"/>
+            <text class="uml-member" x="209" y="142">+ takeDamage(amount : int) : void</text>
+            <text class="uml-member" x="209" y="160">+ attack(target : Character) : void</text>
+
+            <!-- Inheritance connectors -->
+            <line class="uml-line" x1="176" y1="228" x2="176" y2="202"/>
+            <line class="uml-line" x1="520" y1="228" x2="520" y2="202"/>
+            <line class="uml-line" x1="176" y1="202" x2="520" y2="202"/>
+            <line class="uml-line" x1="348" y1="202" x2="348" y2="186"/>
+            <polygon class="uml-head-open" points="348,172 340,186 356,186"/>
+
+            <!-- Child 1: Warrior -->
+            <rect class="uml-box" x="16" y="228" width="320" height="112" rx="4"/>
+            <rect class="uml-header-bg" x="17" y="229" width="318" height="30" rx="3"/>
+            <text class="uml-title" x="176" y="248" text-anchor="middle">Warrior</text>
+            <line class="uml-divider" x1="16" y1="259" x2="336" y2="259"/>
+            <text class="uml-member" x="30" y="279">- rageBonus : int</text>
+            <line class="uml-divider" x1="16" y1="290" x2="336" y2="290"/>
+            <text class="uml-member" x="30" y="310">+ Warrior(name, hp, dmg, rageBonus)</text>
+            <text class="uml-member" x="30" y="328">+ attack(target : Character) : void</text>
+
+            <!-- Child 2: Mage -->
+            <rect class="uml-box" x="360" y="228" width="320" height="112" rx="4"/>
+            <rect class="uml-header-bg" x="361" y="229" width="318" height="30" rx="3"/>
+            <text class="uml-title" x="520" y="248" text-anchor="middle">Mage</text>
+            <line class="uml-divider" x1="360" y1="259" x2="680" y2="259"/>
+            <text class="uml-member" x="374" y="279">- mana : int</text>
+            <line class="uml-divider" x1="360" y1="290" x2="680" y2="290"/>
+            <text class="uml-member" x="374" y="310">+ Mage(name, hp, dmg, mana)</text>
+            <text class="uml-member" x="374" y="328">+ attack(target : Character) : void</text>
+          </svg>`,
+        files: [
+          {
+            name: 'Character.java',
+            badge: 'modifié',
+            code:
+`public class Character {
+    private String name;
+    private int hp;
+    private int damage;
+    private static int totalCount = 0;
+
+    public Character(String name, int hp, int damage) {
+        this.name = name;
+        setHp(hp);
+        this.damage = damage;
+        totalCount++;
+    }
+
+    public String getName() { return name; }
+    public int getHp() { return hp; }
+    public int getDamage() { return damage; }
+    public static int getTotalCount() { return totalCount; }
+
+    public void setHp(int hp) {
+        this.hp = (hp < 0) ? 0 : hp;
+    }
+
+    public void takeDamage(int amount) {
+        setHp(this.hp - amount);
+    }
+
+    public void attack(Character target) {
+        target.takeDamage(this.damage);
+        System.out.println(name + " hits " + target.getName() + " (-" + damage + " HP)");
+    }
+
+    @Override
+    public String toString() {
+        return name + " [HP=" + hp + ", DMG=" + damage + "]";
+    }
+}`
+          },
+          {
+            name: 'Warrior.java',
+            badge: 'nouveau',
+            code:
+`public class Warrior extends Character {
+    private int rageBonus;
+
+    public Warrior(String name, int hp, int damage, int rageBonus) {
+        super(name, hp, damage);
+        this.rageBonus = rageBonus;
+    }
+
+    @Override
+    public void attack(Character target) {
+        int total = getDamage() + rageBonus;
+        target.takeDamage(total);
+        System.out.println(getName() + " slashes " + target.getName() + " (-" + total + " HP)");
+    }
+}`
+          },
+          {
+            name: 'Mage.java',
+            badge: 'nouveau',
+            code:
+`public class Mage extends Character {
+    private int mana;
+
+    public Mage(String name, int hp, int damage, int mana) {
+        super(name, hp, damage);
+        this.mana = mana;
+    }
+
+    @Override
+    public void attack(Character target) {
+        if (mana >= 10) {
+            mana -= 10;
+            int spell = getDamage() * 2;
+            target.takeDamage(spell);
+            System.out.println(getName() + " casts Fireball on " + target.getName() + " (-" + spell + " HP)");
+        } else {
+            super.attack(target);
+        }
+    }
+}`
+          },
+          {
+            name: 'Main.java',
+            badge: 'modifié',
+            code:
+`public class Main {
+    public static void main(String[] args) {
+        Character[] team = {
+            new Warrior("Thorin", 120, 15, 10),
+            new Mage("Lyra", 80, 12, 10)
+        };
+        Character boss = new Character("Dragon", 150, 18);
+
+        for (Character fighter : team) {
+            fighter.attack(boss); // dynamic polymorphism
+        }
+        team[1].attack(boss); // Lyra out of mana -> super.attack()
+        System.out.println(boss);
+    }
+}`
+          }
+        ],
+        notes: [
+          'Commenter super(name, hp, damage); dans Warrior → erreur de compilation : Character n’a pas de constructeur sans argument.',
+          'Écrire public void attack(Object target) en gardant @Override → le compilateur attrape la faute de signature (surcharge involontaire).',
+          'Tenter team[1].mana ou une méthode propre à Mage sur une variable Character → erreur de compilation (le compilateur regarde le type déclaré).'
+        ]
+      },
+      {
+        id: 3,
+        shortLabel: 'Étape 3',
+        title: 'Abstrait & Interfaces',
+        goal: 'Interdire l’instanciation d’un Character générique (abstract) et partager le contrat Healable entre Mage et Potion.',
+        umlCaption: 'Classe & méthode abstraites en italique · réalisation en pointillés',
+        umlSvg: `
+          <svg class="uml-svg" width="760" height="368" viewBox="0 0 760 368" role="img" aria-label="Diagramme UML Étape 3 : Character abstract, Warrior, Mage, Healable, Potion">
+            <!-- Abstract Parent: Character -->
+            <rect class="uml-box" x="90" y="10" width="304" height="162" rx="4"/>
+            <rect class="uml-header-bg" x="91" y="11" width="302" height="30" rx="3"/>
+            <text class="uml-title" x="242" y="30" text-anchor="middle" font-style="italic">Character</text>
+            <line class="uml-divider" x1="90" y1="41" x2="394" y2="41"/>
+            <text class="uml-member" x="106" y="60">- name : String</text>
+            <text class="uml-member" x="106" y="77">- hp : int</text>
+            <text class="uml-member" x="106" y="94">- damage : int</text>
+            <line class="uml-divider" x1="90" y1="104" x2="394" y2="104"/>
+            <text class="uml-member" x="106" y="124">+ receiveHeal(amount : int) : void</text>
+            <text class="uml-member" x="106" y="142">+ isAlive() : boolean</text>
+            <text class="uml-member" x="106" y="160" font-style="italic">+ attack(target : Character) : void</text>
+
+            <!-- Interface: Healable -->
+            <rect class="uml-box" x="480" y="36" width="264" height="88" rx="4"/>
+            <rect class="uml-header-bg" x="481" y="37" width="262" height="44" rx="3"/>
+            <text class="uml-stereo" x="612" y="54" text-anchor="middle">«interface»</text>
+            <text class="uml-title" x="612" y="72" text-anchor="middle" font-style="italic">Healable</text>
+            <line class="uml-divider" x1="480" y1="81" x2="744" y2="81"/>
+            <text class="uml-member" x="494" y="106">+ heal(target : Character) : void</text>
+
+            <!-- Inheritance: Warrior & Mage -> Character -->
+            <line class="uml-line" x1="126" y1="226" x2="126" y2="200"/>
+            <line class="uml-line" x1="340" y1="226" x2="340" y2="200"/>
+            <line class="uml-line" x1="126" y1="200" x2="340" y2="200"/>
+            <line class="uml-line" x1="242" y1="200" x2="242" y2="186"/>
+            <polygon class="uml-head-open" points="242,172 234,186 250,186"/>
+
+            <!-- Realization (dashed): Mage & Potion -> Healable -->
+            <line class="uml-line" x1="436" y1="226" x2="436" y2="196" stroke-dasharray="6,4"/>
+            <line class="uml-line" x1="636" y1="226" x2="636" y2="196" stroke-dasharray="6,4"/>
+            <line class="uml-line" x1="436" y1="196" x2="636" y2="196" stroke-dasharray="6,4"/>
+            <line class="uml-line" x1="612" y1="196" x2="612" y2="138" stroke-dasharray="6,4"/>
+            <polygon class="uml-head-open" points="612,124 604,138 620,138"/>
+
+            <!-- Child 1: Warrior -->
+            <rect class="uml-box" x="16" y="226" width="222" height="128" rx="4"/>
+            <rect class="uml-header-bg" x="17" y="227" width="220" height="28" rx="3"/>
+            <text class="uml-title" x="127" y="245" text-anchor="middle">Warrior</text>
+            <line class="uml-divider" x1="16" y1="255" x2="238" y2="255"/>
+            <text class="uml-member" x="28" y="276">- rageBonus : int</text>
+            <line class="uml-divider" x1="16" y1="292" x2="238" y2="292"/>
+            <text class="uml-member" x="28" y="316">+ attack(target) : void</text>
+
+            <!-- Child 2: Mage -->
+            <rect class="uml-box" x="262" y="226" width="234" height="128" rx="4"/>
+            <rect class="uml-header-bg" x="263" y="227" width="232" height="28" rx="3"/>
+            <text class="uml-title" x="379" y="245" text-anchor="middle">Mage</text>
+            <line class="uml-divider" x1="262" y1="255" x2="496" y2="255"/>
+            <text class="uml-member" x="274" y="276">- mana : int</text>
+            <line class="uml-divider" x1="262" y1="292" x2="496" y2="292"/>
+            <text class="uml-member" x="274" y="314">+ attack(target) : void</text>
+            <text class="uml-member" x="274" y="334">+ heal(target) : void</text>
+
+            <!-- Unrelated class: Potion -->
+            <rect class="uml-box" x="520" y="226" width="224" height="128" rx="4"/>
+            <rect class="uml-header-bg" x="521" y="227" width="222" height="28" rx="3"/>
+            <text class="uml-title" x="632" y="245" text-anchor="middle">Potion</text>
+            <line class="uml-divider" x1="520" y1="255" x2="744" y2="255"/>
+            <text class="uml-member" x="532" y="273">- label : String</text>
+            <text class="uml-member" x="532" y="290">- amount : int</text>
+            <text class="uml-member" x="532" y="307">- used : boolean</text>
+            <line class="uml-divider" x1="520" y1="318" x2="744" y2="318"/>
+            <text class="uml-member" x="532" y="340">+ heal(target) : void</text>
+          </svg>`,
+        files: [
+          {
+            name: 'Healable.java',
+            badge: 'nouveau',
+            code:
+`public interface Healable {
+    void heal(Character target);
+}`
+          },
+          {
+            name: 'Character.java',
+            badge: 'modifié',
+            code:
+`public abstract class Character {
+    private String name;
+    private int hp;
+    private int damage;
+    private static int totalCount = 0;
+
+    public Character(String name, int hp, int damage) {
+        this.name = name;
+        setHp(hp);
+        this.damage = damage;
+        totalCount++;
+    }
+
+    public String getName() { return name; }
+    public int getHp() { return hp; }
+    public int getDamage() { return damage; }
+    public boolean isAlive() { return hp > 0; }
+    public static int getTotalCount() { return totalCount; }
+
+    public void setHp(int hp) {
+        this.hp = (hp < 0) ? 0 : hp;
+    }
+
+    public void takeDamage(int amount) {
+        setHp(this.hp - amount);
+    }
+
+    public void receiveHeal(int amount) {
+        if (amount > 0) setHp(this.hp + amount);
+    }
+
+    public abstract void attack(Character target);
+
+    @Override
+    public String toString() {
+        return name + " [HP=" + hp + "]";
+    }
+}`
+          },
+          {
+            name: 'Warrior.java',
+            code:
+`public class Warrior extends Character {
+    private int rageBonus;
+
+    public Warrior(String name, int hp, int damage, int rageBonus) {
+        super(name, hp, damage);
+        this.rageBonus = rageBonus;
+    }
+
+    @Override
+    public void attack(Character target) {
+        int total = getDamage() + rageBonus;
+        target.takeDamage(total);
+        System.out.println(getName() + " slashes " + target.getName() + " (-" + total + " HP)");
+    }
+}`
+          },
+          {
+            name: 'Mage.java',
+            badge: 'modifié',
+            code:
+`public class Mage extends Character implements Healable {
+    private int mana;
+
+    public Mage(String name, int hp, int damage, int mana) {
+        super(name, hp, damage);
+        this.mana = mana;
+    }
+
+    @Override
+    public void attack(Character target) {
+        int dmg = (mana >= 10) ? getDamage() * 2 : getDamage();
+        if (mana >= 10) mana -= 10;
+        target.takeDamage(dmg);
+        System.out.println(getName() + " blasts " + target.getName() + " (-" + dmg + " HP)");
+    }
+
+    @Override
+    public void heal(Character target) {
+        if (mana >= 10) {
+            mana -= 10;
+            target.receiveHeal(25);
+            System.out.println(getName() + " heals " + target.getName() + " (+25 HP)");
+        }
+    }
+}`
+          },
+          {
+            name: 'Potion.java',
+            badge: 'nouveau',
+            code:
+`public class Potion implements Healable {
+    private String label;
+    private int amount;
+    private boolean used = false;
+
+    public Potion(String label, int amount) {
+        this.label = label;
+        this.amount = amount;
+    }
+
+    @Override
+    public void heal(Character target) {
+        if (!used) {
+            target.receiveHeal(amount);
+            used = true;
+            System.out.println(label + " restores " + target.getName() + " (+" + amount + " HP)");
+        }
+    }
+}`
+          },
+          {
+            name: 'Main.java',
+            badge: 'modifié',
+            code:
+`public class Main {
+    public static void main(String[] args) {
+        Warrior thorin = new Warrior("Thorin", 60, 15, 10);
+        Mage lyra = new Mage("Lyra", 80, 12, 30);
+        Potion elixir = new Potion("Elixir", 30);
+
+        lyra.attack(thorin);
+
+        Healable[] healers = { lyra, elixir };
+        for (Healable h : healers) {
+            h.heal(thorin);
+        }
+        System.out.println(thorin);
+    }
+}`
+          }
+        ],
+        notes: [
+          'Tenter new Character("Goblin", 50, 5) dans Main → erreur de compilation : une classe abstract ne peut jamais être instanciée directement.',
+          'Supprimer heal(Character) dans Potion → erreur de compilation : une classe concrète qui implements Healable doit honorer tout le contrat.',
+          'Insister sur la modélisation : Potion n’est pas un Character, d’où le choix d’une interface Healable plutôt qu’un héritage.'
+        ]
+      },
+      {
+        id: 4,
+        shortLabel: 'Étape 4',
+        title: 'Collections & Exceptions',
+        goal: 'Orchestrer les combats dans Arena (ArrayList + HashMap) et bloquer toute action d’un personnage K.O. avec CharacterDeadException.',
+        umlCaption: 'Agrégation Arena → Character (0..*) · exception personnalisée checked',
+        umlSvg: `
+          <svg class="uml-svg" width="844" height="368" viewBox="0 0 844 368" role="img" aria-label="Diagramme UML Étape 4 : Arena, Character, Warrior, Mage, Healable, Potion, CharacterDeadException">
+            <!-- Arena (left top) -->
+            <rect class="uml-box" x="14" y="14" width="290" height="128" rx="4"/>
+            <rect class="uml-header-bg" x="15" y="15" width="288" height="28" rx="3"/>
+            <text class="uml-title" x="159" y="33" text-anchor="middle">Arena</text>
+            <line class="uml-divider" x1="14" y1="43" x2="304" y2="43"/>
+            <text class="uml-member" x="26" y="63">- fighters : List&lt;Character&gt;</text>
+            <text class="uml-member" x="26" y="81">- scores : Map&lt;String, Integer&gt;</text>
+            <line class="uml-divider" x1="14" y1="92" x2="304" y2="92"/>
+            <text class="uml-member" x="26" y="112">+ addFighter(c : Character) : void</text>
+            <text class="uml-member" x="26" y="130">+ duel(a, b : Character) : void</text>
+
+            <!-- Aggregation Arena ◇─── Character -->
+            <polygon class="uml-head-open" points="304,76 314,70 324,76 314,82"/>
+            <line class="uml-line" x1="324" y1="76" x2="366" y2="76"/>
+            <text class="uml-muted" x="345" y="65" text-anchor="middle">0..*</text>
+
+            <!-- Abstract Character (center top) -->
+            <rect class="uml-box" x="366" y="14" width="260" height="128" rx="4"/>
+            <rect class="uml-header-bg" x="367" y="15" width="258" height="28" rx="3"/>
+            <text class="uml-title" x="496" y="33" text-anchor="middle" font-style="italic">Character</text>
+            <line class="uml-divider" x1="366" y1="43" x2="626" y2="43"/>
+            <text class="uml-member" x="378" y="63">- name : String, hp, damage</text>
+            <text class="uml-member" x="378" y="81" text-decoration="underline">- totalCount : int = 0</text>
+            <line class="uml-divider" x1="366" y1="92" x2="626" y2="92"/>
+            <text class="uml-member" x="378" y="112"># checkAlive() : void</text>
+            <text class="uml-member" x="378" y="130" font-style="italic">+ attack(t : Character) : void</text>
+
+            <!-- Interface Healable (right top) -->
+            <rect class="uml-box" x="656" y="26" width="174" height="88" rx="4"/>
+            <rect class="uml-header-bg" x="657" y="27" width="172" height="42" rx="3"/>
+            <text class="uml-stereo" x="743" y="43" text-anchor="middle">«interface»</text>
+            <text class="uml-title" x="743" y="60" text-anchor="middle" font-style="italic">Healable</text>
+            <line class="uml-divider" x1="656" y1="69" x2="830" y2="69"/>
+            <text class="uml-member" x="668" y="95">+ heal(t) : void</text>
+
+            <!-- Dependency Arena -> CharacterDeadException -->
+            <line class="uml-line" x1="142" y1="142" x2="142" y2="218" stroke-dasharray="5,4"/>
+            <path class="uml-line" d="M136,208 L142,220 L148,208"/>
+            <text class="uml-muted" x="152" y="185">«throws»</text>
+
+            <!-- CharacterDeadException (bottom left) -->
+            <rect class="uml-box" x="14" y="222" width="254" height="128" rx="4"/>
+            <rect class="uml-header-bg" x="15" y="223" width="252" height="42" rx="3"/>
+            <text class="uml-stereo" x="141" y="239" text-anchor="middle">«exception»</text>
+            <text class="uml-title" x="141" y="256" text-anchor="middle">CharacterDeadException</text>
+            <line class="uml-divider" x1="14" y1="265" x2="268" y2="265"/>
+            <text class="uml-muted" x="141" y="286" text-anchor="middle">extends Exception</text>
+            <line class="uml-divider" x1="14" y1="298" x2="268" y2="298"/>
+            <text class="uml-member" x="26" y="324">+ CharacterDeadException(msg)</text>
+
+            <!-- Inheritance Warrior & Mage -> Character -->
+            <line class="uml-line" x1="370" y1="222" x2="370" y2="180"/>
+            <line class="uml-line" x1="538" y1="222" x2="538" y2="180"/>
+            <line class="uml-line" x1="370" y1="180" x2="538" y2="180"/>
+            <line class="uml-line" x1="496" y1="180" x2="496" y2="156"/>
+            <polygon class="uml-head-open" points="496,142 488,156 504,156"/>
+
+            <!-- Realization Mage & Potion -> Healable -->
+            <line class="uml-line" x1="606" y1="222" x2="606" y2="180" stroke-dasharray="5,4"/>
+            <line class="uml-line" x1="752" y1="222" x2="752" y2="180" stroke-dasharray="5,4"/>
+            <line class="uml-line" x1="606" y1="180" x2="752" y2="180" stroke-dasharray="5,4"/>
+            <line class="uml-line" x1="743" y1="180" x2="743" y2="128" stroke-dasharray="5,4"/>
+            <polygon class="uml-head-open" points="743,114 735,128 751,128"/>
+
+            <!-- Warrior -->
+            <rect class="uml-box" x="290" y="222" width="162" height="114" rx="4"/>
+            <rect class="uml-header-bg" x="291" y="223" width="160" height="28" rx="3"/>
+            <text class="uml-title" x="371" y="241" text-anchor="middle">Warrior</text>
+            <line class="uml-divider" x1="290" y1="251" x2="452" y2="251"/>
+            <text class="uml-member" x="302" y="272">- rageBonus : int</text>
+            <line class="uml-divider" x1="290" y1="284" x2="452" y2="284"/>
+            <text class="uml-member" x="302" y="310">+ attack(t) : void</text>
+
+            <!-- Mage -->
+            <rect class="uml-box" x="474" y="222" width="176" height="114" rx="4"/>
+            <rect class="uml-header-bg" x="475" y="223" width="174" height="28" rx="3"/>
+            <text class="uml-title" x="562" y="241" text-anchor="middle">Mage</text>
+            <line class="uml-divider" x1="474" y1="251" x2="650" y2="251"/>
+            <text class="uml-member" x="486" y="272">- mana : int</text>
+            <line class="uml-divider" x1="474" y1="284" x2="650" y2="284"/>
+            <text class="uml-member" x="486" y="304">+ attack(t) : void</text>
+            <text class="uml-member" x="486" y="322">+ heal(t) : void</text>
+
+            <!-- Potion -->
+            <rect class="uml-box" x="672" y="222" width="158" height="114" rx="4"/>
+            <rect class="uml-header-bg" x="673" y="223" width="156" height="28" rx="3"/>
+            <text class="uml-title" x="751" y="241" text-anchor="middle">Potion</text>
+            <line class="uml-divider" x1="672" y1="251" x2="830" y2="251"/>
+            <text class="uml-member" x="684" y="272">- label, amount</text>
+            <line class="uml-divider" x1="672" y1="284" x2="830" y2="284"/>
+            <text class="uml-member" x="684" y="310">+ heal(t) : void</text>
+          </svg>`,
+        files: [
+          {
+            name: 'CharacterDeadException.java',
+            badge: 'nouveau',
+            code:
+`public class CharacterDeadException extends Exception {
+    public CharacterDeadException(String message) {
+        super(message);
+    }
+}`
+          },
+          {
+            name: 'Arena.java',
+            badge: 'nouveau',
+            code:
+`import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class Arena {
+    private List<Character> fighters = new ArrayList<>();
+    private Map<String, Integer> scores = new HashMap<>();
+
+    public void addFighter(Character c) {
+        fighters.add(c);
+        scores.put(c.getName(), 0);
+    }
+
+    public void duel(Character attacker, Character target) throws CharacterDeadException {
+        attacker.attack(target);
+        scores.put(attacker.getName(), scores.getOrDefault(attacker.getName(), 0) + 1);
+    }
+
+    public void printScoreboard() {
+        System.out.println("--- Arena (" + fighters.size() + " fighters) ---");
+        for (String name : scores.keySet()) {
+            System.out.println(name + ": " + scores.get(name) + " hit(s)");
+        }
+    }
+}`
+          },
+          {
+            name: 'Character.java',
+            badge: 'modifié',
+            code:
+`public abstract class Character {
+    private String name;
+    private int hp;
+    private int damage;
+    private static int totalCount = 0;
+
+    public Character(String name, int hp, int damage) {
+        this.name = name;
+        setHp(hp);
+        this.damage = damage;
+        totalCount++;
+    }
+
+    public String getName() { return name; }
+    public int getHp() { return hp; }
+    public int getDamage() { return damage; }
+    public boolean isAlive() { return hp > 0; }
+    public static int getTotalCount() { return totalCount; }
+
+    public void setHp(int hp) {
+        this.hp = (hp < 0) ? 0 : hp;
+    }
+
+    public void takeDamage(int amount) {
+        setHp(this.hp - amount);
+    }
+
+    public void receiveHeal(int amount) {
+        if (amount > 0) setHp(this.hp + amount);
+    }
+
+    protected void checkAlive() throws CharacterDeadException {
+        if (!isAlive()) {
+            throw new CharacterDeadException(name + " is dead and cannot act!");
+        }
+    }
+
+    public abstract void attack(Character target) throws CharacterDeadException;
+
+    @Override
+    public String toString() {
+        return name + " [HP=" + hp + "]";
+    }
+}`
+          },
+          {
+            name: 'Warrior.java',
+            badge: 'modifié',
+            code:
+`public class Warrior extends Character {
+    private int rageBonus;
+
+    public Warrior(String name, int hp, int damage, int rageBonus) {
+        super(name, hp, damage);
+        this.rageBonus = rageBonus;
+    }
+
+    @Override
+    public void attack(Character target) throws CharacterDeadException {
+        checkAlive();
+        int total = getDamage() + rageBonus;
+        target.takeDamage(total);
+        System.out.println(getName() + " slashes " + target.getName() + " (-" + total + " HP)");
+    }
+}`
+          },
+          {
+            name: 'Mage.java',
+            badge: 'modifié',
+            code:
+`public class Mage extends Character implements Healable {
+    private int mana;
+
+    public Mage(String name, int hp, int damage, int mana) {
+        super(name, hp, damage);
+        this.mana = mana;
+    }
+
+    @Override
+    public void attack(Character target) throws CharacterDeadException {
+        checkAlive();
+        int dmg = (mana >= 10) ? getDamage() * 2 : getDamage();
+        if (mana >= 10) mana -= 10;
+        target.takeDamage(dmg);
+        System.out.println(getName() + " blasts " + target.getName() + " (-" + dmg + " HP)");
+    }
+
+    @Override
+    public void heal(Character target) {
+        if (mana >= 10) {
+            mana -= 10;
+            target.receiveHeal(25);
+            System.out.println(getName() + " heals " + target.getName() + " (+25 HP)");
+        }
+    }
+}`
+          },
+          {
+            name: 'Healable.java',
+            code:
+`public interface Healable {
+    void heal(Character target);
+}`
+          },
+          {
+            name: 'Potion.java',
+            code:
+`public class Potion implements Healable {
+    private String label;
+    private int amount;
+    private boolean used = false;
+
+    public Potion(String label, int amount) {
+        this.label = label;
+        this.amount = amount;
+    }
+
+    @Override
+    public void heal(Character target) {
+        if (!used) {
+            target.receiveHeal(amount);
+            used = true;
+            System.out.println(label + " restores " + target.getName() + " (+" + amount + " HP)");
+        }
+    }
+}`
+          },
+          {
+            name: 'Main.java',
+            badge: 'modifié',
+            code:
+`public class Main {
+    public static void main(String[] args) {
+        Arena arena = new Arena();
+        Warrior thorin = new Warrior("Thorin", 50, 20, 15);
+        Mage lyra = new Mage("Lyra", 30, 12, 20);
+
+        arena.addFighter(thorin);
+        arena.addFighter(lyra);
+
+        try {
+            arena.duel(thorin, lyra); // Lyra drops to 0 HP
+            arena.duel(lyra, thorin); // throws CharacterDeadException!
+        } catch (CharacterDeadException e) {
+            System.out.println("Blocked: " + e.getMessage());
+        } finally {
+            arena.printScoreboard();
+        }
+    }
+}`
+          }
+        ],
+        notes: [
+          'Retirer le try/catch dans Main → erreur de compilation (unreported exception CharacterDeadException) car elle hérite de Exception (checked).',
+          'Remplacer extends Exception par extends RuntimeException → compile sans try/catch, mais plante brutalement à l’exécution.',
+          'Appeler scores.put("Thorin", 99) sur une clé existante → prouve que HashMap écrase l’ancienne valeur sans créer de doublon.'
+        ]
+      }
+    ];
+
+    let activeStepIndex = 0;
+    let activeFileIndex = 0;
+    let showAllFiles = false;
+
+    function renderStepSelector() {
+      const container = document.getElementById('step-selector');
+      container.innerHTML = '';
+
+      PROJECT_STEPS.forEach((step, idx) => {
+        const isActive = idx === activeStepIndex;
+        const btn = document.createElement('button');
+        btn.id = `btn-step-${step.id}`;
+        btn.type = 'button';
+        btn.role = 'tab';
+        btn.setAttribute('aria-selected', String(isActive));
+        btn.className = `text-left px-3 py-2.5 rounded-lg border transition-colors cursor-pointer ${
+          isActive
+            ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]'
+            : 'bg-[var(--card)] text-[var(--foreground)] border-[var(--border)] hover:bg-[var(--secondary)]'
+        }`;
+        btn.innerHTML = `
+          <div class="text-xs font-mono ${isActive ? 'opacity-85' : 'text-[var(--muted-foreground)]'}">${step.shortLabel}</div>
+          <div class="text-xs sm:text-sm font-semibold leading-snug mt-0.5">${step.title}</div>
+        `;
+        btn.addEventListener('click', () => {
+          activeStepIndex = idx;
+          activeFileIndex = 0;
+          renderProjectStep();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function renderProjectStep() {
+      const step = PROJECT_STEPS[activeStepIndex];
+      renderStepSelector();
+
+      document.getElementById('btn-step-prev').disabled = activeStepIndex === 0;
+      document.getElementById('btn-step-next').disabled = activeStepIndex === PROJECT_STEPS.length - 1;
+
+      document.getElementById('step-goal').textContent = step.goal;
+      document.getElementById('step-uml-caption').textContent = step.umlCaption;
+      document.getElementById('step-uml-container').innerHTML = step.umlSvg;
+
+      // File tabs
+      const fileTabs = document.getElementById('step-file-tabs');
+      fileTabs.innerHTML = '';
+      step.files.forEach((file, idx) => {
+        const active = !showAllFiles && idx === activeFileIndex;
+        const tab = document.createElement('button');
+        tab.id = `btn-file-s${step.id}-${idx}`;
+        tab.type = 'button';
+        tab.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-mono transition-colors cursor-pointer ${
+          active
+            ? 'bg-[var(--card)] text-[var(--foreground)] border border-[var(--border)] font-semibold'
+            : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)] border border-transparent'
+        }`;
+        const badgeHtml = file.badge
+          ? `<span class="text-xs font-sans px-1.5 rounded bg-[var(--secondary)] text-[var(--muted-foreground)]">${file.badge}</span>`
+          : '';
+        tab.innerHTML = `<span>${file.name}</span>${badgeHtml}`;
+        tab.addEventListener('click', () => {
+          showAllFiles = false;
+          activeFileIndex = idx;
+          renderProjectStep();
+        });
+        fileTabs.appendChild(tab);
+      });
+
+      const toggleAllBtn = document.getElementById('btn-toggle-all-files');
+      toggleAllBtn.textContent = showAllFiles ? 'Vue par onglet' : `Tout afficher (${step.files.length})`;
+
+      // Render active file or all files
+      const codeContainer = document.getElementById('step-code-container');
+      codeContainer.innerHTML = '';
+      const filesToRender = showAllFiles ? step.files : [step.files[activeFileIndex] || step.files[0]];
+      filesToRender.forEach((file) => {
+        codeContainer.appendChild(createCodeBlock(file.code, file.name, false));
+      });
+
+      // Speaker notes
+      const notesList = document.getElementById('step-speaker-notes');
+      notesList.innerHTML = '';
+      step.notes.forEach((note) => {
+        const li = document.createElement('li');
+        li.textContent = note;
+        notesList.appendChild(li);
+      });
+    }
+
+    document.getElementById('btn-step-prev').addEventListener('click', () => {
+      if (activeStepIndex > 0) {
+        activeStepIndex--;
+        activeFileIndex = 0;
+        renderProjectStep();
+      }
+    });
+
+    document.getElementById('btn-step-next').addEventListener('click', () => {
+      if (activeStepIndex < PROJECT_STEPS.length - 1) {
+        activeStepIndex++;
+        activeFileIndex = 0;
+        renderProjectStep();
+      }
+    });
+
+    document.getElementById('btn-toggle-all-files').addEventListener('click', () => {
+      showAllFiles = !showAllFiles;
+      renderProjectStep();
+    });
+
+    /* =========================================================================
+       4. TAB 3 EXAM TRAPS (6 VERIFIED INTERACTIVE QUIZ CARDS)
+       ========================================================================= */
+    const EXAM_TRAPS = [
+      {
+        id: 1,
+        title: '== vs .equals() sur String',
+        prompt: "Qu'affiche ce code ?",
+        code:
+`String a = "Java";
+String b = "Java";
+String c = new String("Java");
+
+System.out.println(a == b);
+System.out.println(a == c);
+System.out.println(a.equals(c));`,
+        verdictType: 'output',
+        verdictLabel: 'Sortie : true / false / true',
+        explanation:
+          "== compare les références mémoire : les littéraux partagent le String Pool (a == b → true), alors que new String crée un nouvel objet (a == c → false). .equals() compare le contenu des chaînes (true)."
+      },
+      {
+        id: 2,
+        title: 'Surcharge (Overloading) vs Redéfinition',
+        prompt: "Qu'affiche ce code ?",
+        code:
+`class Printer {
+    void show(Object o) {
+        System.out.println("Object");
+    }
+    void show(String s) {
+        System.out.println("String");
+    }
+}
+
+Object x = "INPT";
+new Printer().show(x);`,
+        verdictType: 'output',
+        verdictLabel: 'Sortie : Object',
+        explanation:
+          "La surcharge est résolue à la compilation d’après le type déclaré de l’argument (Object), jamais d’après son type réel (String). Seule la redéfinition (@Override) utilise la liaison dynamique."
+      },
+      {
+        id: 3,
+        title: 'Type déclaré vs Type réel (Parent p = new Child())',
+        prompt: "Qu'affiche ce code ?",
+        code:
+`class Parent {
+    int x = 10;
+    void greet() { System.out.println("Parent"); }
+}
+class Child extends Parent {
+    int x = 20;
+    @Override
+    void greet() { System.out.println("Child"); }
+}
+
+Parent p = new Child();
+p.greet();
+System.out.println(p.x);`,
+        verdictType: 'output',
+        verdictLabel: 'Sortie : Child puis 10',
+        explanation:
+          "Les méthodes redéfinies sont polymorphes : l’objet réel Child exécute greet() → Child. Les attributs ne sont jamais polymorphes : p.x est lié au type déclaré Parent → 10."
+      },
+      {
+        id: 4,
+        title: 'Variable static partagée',
+        prompt: "Qu'affiche ce code ?",
+        code:
+`class Counter {
+    static int shared = 0;
+    int local = 0;
+    Counter() { shared++; local++; }
+}
+
+Counter c1 = new Counter();
+Counter c2 = new Counter();
+Counter c3 = new Counter();
+System.out.println(c1.shared + " / " + c1.local);`,
+        verdictType: 'output',
+        verdictLabel: 'Sortie : 3 / 1',
+        explanation:
+          "shared est static : une seule case mémoire est partagée par la classe, incrémentée 3 fois (3). local appartient à chaque instance séparément : celui de c1 n’a été incrémenté qu’une fois (1)."
+      },
+      {
+        id: 5,
+        title: 'Chaînage des constructeurs avec super()',
+        prompt: "Qu'affiche ce code ?",
+        code:
+`class A {
+    A(String s) { System.out.print("A:" + s + " "); }
+}
+class B extends A {
+    B() {
+        super("init");
+        System.out.print("B ");
+    }
+}
+class C extends B {
+    C() { System.out.print("C"); }
+}
+
+new C();`,
+        verdictType: 'output',
+        verdictLabel: 'Sortie : A:init B C',
+        explanation:
+          "Java insère super() en 1re ligne de C(), qui appelle B(), qui appelle super(\"init\") vers A. L’exécution descend toujours de la super-classe vers la sous-classe (sans super(\"init\"), B() ne compilerait pas)."
+      },
+      {
+        id: 6,
+        title: 'Ordre des catch & bloc finally',
+        prompt: "Compile-t-il ? Qu'affiche-t-il ?",
+        code:
+`try {
+    int x = 10 / 0;
+} catch (Exception e) {
+    System.out.print("A ");
+} catch (ArithmeticException e) {
+    System.out.print("B ");
+} finally {
+    System.out.print("C");
+}`,
+        verdictType: 'error',
+        verdictLabel: 'Erreur de compilation !',
+        explanation:
+          "ArithmeticException hérite de Exception : le 2e catch est inatteignable (already been caught) ; il faut placer la sous-classe avant la super-classe. Une fois inversés, le code affiche B C car finally s’exécute toujours."
+      }
+    ];
+
+    const revealedTraps = new Set();
+
+    function updateTrapsControls() {
+      document.getElementById('traps-counter').textContent = `${revealedTraps.size} / ${EXAM_TRAPS.length} révélées`;
+      const toggleAll = document.getElementById('btn-toggle-all-traps');
+      toggleAll.textContent = revealedTraps.size === EXAM_TRAPS.length ? 'Tout masquer' : 'Tout révéler';
+    }
+
+    function renderExamTraps() {
+      const grid = document.getElementById('traps-grid');
+      grid.innerHTML = '';
+
+      EXAM_TRAPS.forEach((trap) => {
+        const isRevealed = revealedTraps.has(trap.id);
+        const card = document.createElement('article');
+        card.id = `trap-card-${trap.id}`;
+        card.className = 'bg-[var(--card)] border border-[var(--border)] rounded-lg p-4 sm:p-5 flex flex-col gap-3';
+
+        const header = document.createElement('div');
+        header.className = 'flex items-start justify-between gap-3';
+        header.innerHTML = `
+          <div>
+            <div class="text-xs font-mono text-[var(--muted-foreground)]">Piège 0${trap.id}</div>
+            <h3 class="text-sm font-semibold text-[var(--foreground)] m-0 mt-0.5">${trap.title}</h3>
+          </div>
+          <span class="text-xs text-[var(--muted-foreground)] shrink-0 mt-0.5">${trap.prompt}</span>
+        `;
+
+        const codeBlock = createCodeBlock(trap.code, `Trap0${trap.id}.java`, true);
+
+        const actionRow = document.createElement('div');
+        actionRow.className = 'pt-1';
+
+        const revealBtn = document.createElement('button');
+        revealBtn.id = `btn-reveal-trap-${trap.id}`;
+        revealBtn.type = 'button';
+        revealBtn.setAttribute('aria-expanded', String(isRevealed));
+        revealBtn.className = `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+          isRevealed
+            ? 'border border-[var(--border)] bg-[var(--secondary)] text-[var(--foreground)]'
+            : 'bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90'
+        }`;
+        revealBtn.textContent = isRevealed ? 'Masquer la réponse' : 'Révéler la réponse';
+
+        const answerBox = document.createElement('div');
+        answerBox.id = `trap-answer-${trap.id}`;
+        answerBox.className = `${isRevealed ? 'block panel-enter' : 'hidden'} rounded-md border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-1.5`;
+
+        const badgeColor = trap.verdictType === 'error'
+          ? 'text-[var(--error)]'
+          : 'text-[var(--success)]';
+
+        answerBox.innerHTML = `
+          <div class="text-xs font-mono font-semibold ${badgeColor}">${trap.verdictLabel}</div>
+          <p class="text-xs text-[var(--foreground)] leading-relaxed m-0">${trap.explanation}</p>
+        `;
+
+        revealBtn.addEventListener('click', () => {
+          if (revealedTraps.has(trap.id)) {
+            revealedTraps.delete(trap.id);
+          } else {
+            revealedTraps.add(trap.id);
+          }
+          renderExamTraps();
+        });
+
+        actionRow.appendChild(revealBtn);
+        card.appendChild(header);
+        card.appendChild(codeBlock);
+        card.appendChild(actionRow);
+        card.appendChild(answerBox);
+        grid.appendChild(card);
+      });
+
+      updateTrapsControls();
+    }
+
+    document.getElementById('btn-toggle-all-traps').addEventListener('click', () => {
+      if (revealedTraps.size === EXAM_TRAPS.length) {
+        revealedTraps.clear();
+      } else {
+        EXAM_TRAPS.forEach((t) => revealedTraps.add(t.id));
+      }
+      renderExamTraps();
+    });
+
+    /* =========================================================================
+       5. TOP-LEVEL TAB SWITCHING, PRINT HANDOUT & KEYBOARD SHORTCUTS
+       ========================================================================= */
+    let activeTab = 'cheatsheet';
+
+    function switchTab(tabName) {
+      activeTab = tabName;
+      ['cheatsheet', 'project', 'traps'].forEach((name) => {
+        const panel = document.getElementById(`tab-panel-${name}`);
+        const btn = document.getElementById(`tab-btn-${name}`);
+        const isCurrent = name === tabName;
+
+        panel.classList.toggle('hidden', !isCurrent);
+        btn.setAttribute('aria-selected', String(isCurrent));
+        if (isCurrent) {
+          btn.className = 'tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]';
+        } else {
+          btn.className = 'tab-btn px-2.5 sm:px-3.5 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-colors cursor-pointer text-[var(--muted-foreground)] hover:text-[var(--foreground)] hover:bg-[var(--secondary)]';
+        }
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById('btn-print-cheatsheet').addEventListener('click', () => {
+      switchTab('cheatsheet');
+      window.print();
+    });
+
+    /* Subtle presenter keyboard shortcuts: 1/2/3 for tabs, Left/Right for project steps */
+    document.addEventListener('keydown', (e) => {
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === '1') switchTab('cheatsheet');
+      else if (e.key === '2') switchTab('project');
+      else if (e.key === '3') switchTab('traps');
+      else if (activeTab === 'project' && e.key === 'ArrowRight' && activeStepIndex < PROJECT_STEPS.length - 1) {
+        activeStepIndex++;
+        activeFileIndex = 0;
+        renderProjectStep();
+      } else if (activeTab === 'project' && e.key === 'ArrowLeft' && activeStepIndex > 0) {
+        activeStepIndex--;
+        activeFileIndex = 0;
+        renderProjectStep();
+      }
+    });
+
+    /* Theme toggle */
+    const themeBtn = document.getElementById('btn-theme-toggle');
+    function syncThemeLabel() {
+      if (!themeBtn) return;
+      const isDark = document.documentElement.classList.contains('dark');
+      themeBtn.textContent = isDark ? 'Clair' : 'Sombre';
+    }
+    if (themeBtn) {
+      themeBtn.addEventListener('click', () => {
+        const nextDark = !document.documentElement.classList.contains('dark');
+        document.documentElement.classList.toggle('dark', nextDark);
+        try { localStorage.setItem('theme', nextDark ? 'dark' : 'light'); } catch (_) {}
+        syncThemeLabel();
+      });
+      syncThemeLabel();
+    }
+
+    /* Initial render */
+    renderProjectStep();
+    renderExamTraps();
+  </script>
+</body>
+</html>
