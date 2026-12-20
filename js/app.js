@@ -194,12 +194,12 @@ function updateNavbarActiveTab() {
 
 function updateDocumentTitle() {
   const titles = {
-    cours: "Cours Interactif Java & POO — SESNum",
-    "atelier-xo": "Projet Jeu XO (Morpion) Java POO — SESNum",
-    quiz: "Quiz Java POO & UML — SESNum",
-    cheatsheet: "Cheatsheet Java POO & UML — SESNum"
+    cours: "Lasse9 dyal POO — Cours Interactif Java & UML",
+    "atelier-xo": "Lasse9 dyal POO — Projet Jeu XO (Morpion)",
+    quiz: "Lasse9 dyal POO — Quiz Java & UML",
+    cheatsheet: "Lasse9 dyal POO — Cheatsheet PDF"
   };
-  document.title = titles[state.section] || "Java & POO — Cours Interactif SESNum";
+  document.title = titles[state.section] || "Lasse9 dyal POO — Java, POO & UML (SESNum)";
 }
 
 function renderSection({ scrollTop = false } = {}) {

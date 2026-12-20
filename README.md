@@ -1,4 +1,4 @@
-# Java, POO & UML — Plateforme Interactive de Cours (SESNum / INPT)
+# Lasse9 dyal POO — Java, POO & UML (SESNum / INPT)
 
 Application web pédagogique statique, moderne et sans étape de compilation complexe, conçue pour enseigner **Java**, la **Programmation Orientée Objet (POO)** et la lecture de **diagrammes de classes UML** aux élèves-ingénieurs **SESNum** (en amphithéâtre/salle projetée comme en révision autonome).
 

@@ -843,7 +843,7 @@ export function renderCheatsheetView() {
   return `
     <div class="content-column-wide">
       <div class="print-only-header">
-        <h1>Fiche Mémo Java, POO &amp; UML — Filière SESNum (INPT)</h1>
+        <h1>Lasse9 dyal POO — Fiche Mémo Java &amp; UML (SESNum / INPT)</h1>
         <span>Référence rapide : Syntaxe, Mémoire, 4 Piliers, Exceptions, Collections &amp; Diagrammes de classes</span>
       </div>
 
