@@ -1,0 +1,124 @@
+/* ==========================================================================
+   PRINT / PDF EXPORT STYLES (@media print)
+   Forces crisp, ink-friendly A4 output regardless of active dark/presentation mode.
+   ========================================================================== */
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm 11mm;
+  }
+
+  html,
+  html.dark,
+  html.presentation-mode {
+    --base-font-size: 11px !important;
+    --code-font-size: 8.2pt !important;
+    --bg-page: #ffffff !important;
+    --bg-surface: #ffffff !important;
+    --bg-subtle: #f8fafc !important;
+    --bg-code: #f8fafc !important;
+    --bg-code-header: #f1f5f9 !important;
+    --text-primary: #0f172a !important;
+    --text-secondary: #1e293b !important;
+    --text-muted: #475569 !important;
+    --border-subtle: #cbd5e1 !important;
+    --border-strong: #94a3b8 !important;
+    --tok-kw: #1d4ed8 !important;
+    --tok-type: #0f766e !important;
+    --tok-str: #15803d !important;
+    --tok-num: #b45309 !important;
+    --tok-ann: #92400e !important;
+    --tok-cmt: #64748b !important;
+  }
+
+  * {
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    line-height: 1.38 !important;
+  }
+
+  /* Hide navigation, buttons, and non-cheatsheet chrome */
+  .top-navbar,
+  .presentation-banner,
+  .cheatsheet-toolbar,
+  .app-footer,
+  .btn-copy,
+  .no-print {
+    display: none !important;
+  }
+
+  .main-container {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .print-only-header {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-end;
+    border-bottom: 1.5px solid #0f172a;
+    padding-bottom: 5pt;
+    margin-bottom: 9pt;
+  }
+
+  .print-only-header h1 {
+    font-size: 13.5pt !important;
+    margin: 0 !important;
+    color: #0f172a !important;
+  }
+
+  .print-only-header span {
+    font-size: 8.5pt !important;
+    color: #475569 !important;
+  }
+
+  .cheatsheet-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 7pt !important;
+  }
+
+  .cs-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 4px !important;
+    padding: 6.5pt 8pt !important;
+    background: #ffffff !important;
+  }
+
+  .cs-card h2 {
+    font-size: 10pt !important;
+    margin-bottom: 4pt !important;
+    color: #0f172a !important;
+  }
+
+  .code-pre {
+    padding: 4.5pt 6pt !important;
+    font-size: 7.5pt !important;
+    line-height: 1.3 !important;
+  }
+
+  .code-ln {
+    display: none !important;
+  }
+
+  .code-lc {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+  }
+
+  .cs-table th,
+  .cs-table td {
+    padding: 3pt 4.5pt !important;
+    font-size: 7.7pt !important;
+  }
+}
