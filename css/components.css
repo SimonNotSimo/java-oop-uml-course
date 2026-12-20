@@ -35,6 +35,12 @@
   margin-bottom: 0.45rem;
 }
 
+.surface-card > p,
+.surface-card > ul,
+.surface-card > ol {
+  max-width: var(--prose-max);
+}
+
 /* Compact Scannable Objectives List inside Page Header */
 .objectives-compact {
   margin-top: 0.95rem;
@@ -71,7 +77,7 @@
   gap: 1rem;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 1180px) {
   .compare-grid {
     grid-template-columns: 1fr;
   }
@@ -114,8 +120,9 @@
   background: var(--bg-subtle);
 }
 
-/* IDE-Grade Code Window with Non-Selectable Line Numbers */
+/* IDE-Grade Code Window with Non-Selectable Line Numbers & Full Visibility */
 .code-window {
+  width: 100%;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -184,10 +191,12 @@
 
 .code-table {
   display: block;
+  width: 100%;
 }
 
 .code-line {
   display: flex;
+  align-items: flex-start;
 }
 
 .code-ln {
@@ -199,12 +208,16 @@
   padding-right: 0.85rem;
   flex-shrink: 0;
   font-size: 0.82em;
-  padding-top: 0.12em;
+  line-height: 1.9;
 }
 
 .code-lc {
-  white-space: pre;
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: normal;
   flex: 1;
+  min-width: 0;
 }
 
 /* Syntax Tokens */
@@ -816,7 +829,7 @@
   gap: 1.15rem;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1120px) {
   .cheatsheet-grid {
     grid-template-columns: 1fr;
   }

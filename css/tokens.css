@@ -68,8 +68,8 @@
   --radius-lg: 13px;
 
   --nav-height: 62px;
-  --container-max: 1240px;
-  --reading-max: 880px;
+  --container-max: 1640px;
+  --prose-max: 92ch;
 
   --base-font-size: 16px;
   --code-font-size: 0.89rem;
@@ -131,8 +131,7 @@ html.dark {
 html.presentation-mode {
   --base-font-size: 19px;
   --code-font-size: 0.95rem;
-  --container-max: 1380px;
-  --reading-max: 1030px;
+  --container-max: 1760px;
   --nav-height: 58px;
 }
 

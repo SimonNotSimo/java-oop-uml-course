@@ -782,7 +782,7 @@ export function renderQuizzesView(state) {
     .join("");
 
   return `
-    <div class="content-column-wide" style="max-width:940px;margin:0 auto;">
+    <div class="content-column-wide" style="max-width:1280px;margin:0 auto;">
       <header class="page-header">
         <div class="page-kicker">Entraînement &amp; Auto-évaluation · ${totalQuestionsAll} Questions</div>
         <h1 class="page-title">Quiz Thématiques &amp; Examen Blanc Java POO / UML</h1>
